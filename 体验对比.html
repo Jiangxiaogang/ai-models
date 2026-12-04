@@ -555,6 +555,48 @@ const MODELS = [
     scenes: ['中文基础任务，但需容忍思考语言不一致'],
     note: '按描述估分：与 GLM-5.3-Flash、MiniMax-M3.1-Flash 表现接近，提问可靠，扣分点集中在思考语言。其余维度待补。',
     date: '2026-11-26'
+  },
+  {
+    name: 'GLM-5.4',
+    tagline: 'TODO 规划 1 分 30 秒，但思考极长，27 分钟超时重试，40 分钟任务被强制中止。',
+    tags: ['任务失败', '思考极长', '超时重试'],
+    pricing: { input: 8, output: 28, unit: 'CNY' },
+    task: {
+      label: 'HTTP 文件传输服务器',
+      status: 'fail',
+      points: [
+        '1 分 30 秒 — 完成需求理解与 TODO 规划',
+        '12 分 00 秒 — 仍在思考，尚未开始编码',
+        '27 分 00 秒 — 出现接收数据超时，导致重试',
+        '40 分 00 秒 — 再次出现异常，write C:\\ 任务强制中止'
+      ]
+    },
+    scores: { instruct: 0, speed: 0, function: 0, value: 0 },
+    note: '本次任务未通过：思考过程极长，中途出现接收数据超时，最终在 write C:\\ 处被强制中止，四项评分均为 0。',
+    date: '2026-12-04'
+  },
+  {
+    name: 'MiniMax-M4',
+    tagline: '10 秒规划、17 分钟交付；TODO 跟踪与中文思考正常，人工复测全部通过。',
+    tags: ['全部通过', 'TODO 跟踪好', '思考中文', '规划快'],
+    pricing: { input: 5, output: 20, unit: 'CNY' },
+    task: {
+      label: 'HTTP 文件传输服务器',
+      status: 'done',
+      points: [
+        '10 秒 — 完成需求理解与 TODO 规划',
+        '6 分 30 秒 — 开始编译',
+        '9 分 30 秒 — 开始测试',
+        '17 分 00 秒 — 测试完成并交付',
+        'TODO 跟踪正确，每一步及时更新',
+        '思考过程正确使用中文',
+        '人工复测：所有功能正常',
+        '人工复测：WEB 界面布局符合要求'
+      ]
+    },
+    scores: { instruct: 9, function: 10, speed: 8.5, value: 6 },
+    note: '本轮统一任务完整通过：规划快、TODO 跟踪正确、思考全程中文，人工复测功能与界面均符合要求。按 ¥5 / ¥20 的价格，性价比估 6 分。',
+    date: '2026-12-04'
   }
 
   // 示例结构，后续录入可参考：
@@ -575,7 +617,7 @@ const MODELS = [
 ];
 
 /* 文档的最后更新时间，录入内容时同步修改 */
-const UPDATED = '2026-11-27';
+const UPDATED = '2026-12-04';
 
 /* =========================================================
    渲染逻辑
@@ -597,9 +639,9 @@ const band = (s) => (s >= 8.5 ? 'excellent' : s >= 7 ? 'good' : s >= 5.5 ? 'mid'
 
 function avgOf(m) {
   const vals = DIMENSIONS
-    .map((d) => Number(m.scores && m.scores[d.key]))
-    .filter((n) => Number.isFinite(n) && n > 0);
-  return vals.length ? round1(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+    .filter((d) => m.scores && m.scores[d.key] != null && Number.isFinite(Number(m.scores[d.key])))
+    .map((d) => Number(m.scores[d.key]));
+  return vals.length ? round1(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
 }
 
 let sortMode = 'price';
@@ -609,7 +651,8 @@ function sortedModels() {
   if (sortMode === 'name') {
     arr.sort((a, b) => a.m.name.localeCompare(b.m.name, 'en') || a.i - b.i);
   } else if (sortMode === 'score') {
-    arr.sort((a, b) => b.avg - a.avg || a.i - b.i);
+    const av = (x) => (x.avg == null ? -1 : x.avg);
+    arr.sort((a, b) => av(b) - av(a) || a.i - b.i);
   } else {
     arr.sort((a, b) => {
       const ca = costOf(a.m);
@@ -624,7 +667,7 @@ function sortedModels() {
 }
 
 function fmt(n) {
-  return n > 0 ? n.toFixed(1) : '—';
+  return Number.isFinite(n) && n >= 0 ? n.toFixed(1) : '—';
 }
 
 /* 价格：pricing = { input: 数字, output: 数字, unit: 'USD' }，单位换算为每 1M tokens */
@@ -690,14 +733,13 @@ function taskBox(t) {
   '</div>';
 }
 
-/* 价格热度：按输入+输出的综合成本做对数映射，绿(便宜) -> 红(贵) */
+/* 价格排序/热度：按输入价做对数映射，绿(便宜) -> 红(贵) */
 function costOf(m) {
   const p = m.pricing;
   if (!p) return null;
   const mid = (v) => (Array.isArray(v) ? (v[0] + v[1]) / 2 : v);
   const i = mid(p.input);
-  const o = mid(p.output);
-  return Number.isFinite(i) && Number.isFinite(o) ? i + o : null;
+  return Number.isFinite(i) ? i : null;
 }
 
 function priceColor(t) {
@@ -758,12 +800,14 @@ function renderList() {
     const priceStyle = ' style="color:rgb(' + rgb + ');background:rgba(' + rgb + ',.09);border-color:rgba(' + rgb + ',.26)"';
 
     const dims = DIMENSIONS.map((d) => {
-      const s = Number(m.scores && m.scores[d.key]) || 0;
+      const raw = m.scores && m.scores[d.key];
+      const has = raw != null && Number.isFinite(Number(raw));
+      const s = has ? Number(raw) : 0;
       const w = Math.max(0, Math.min(100, s * 10));
       return '<div class="dim">' +
         '<span class="dim-label">' + d.label + '</span>' +
         '<div class="bar"><i data-w="' + w + '" style="--w:' + w + '%"></i></div>' +
-        '<span class="dim-val">' + fmt(s) + '</span>' +
+        '<span class="dim-val">' + (has ? fmt(s) : '—') + '</span>' +
       '</div>';
     }).join('');
 
