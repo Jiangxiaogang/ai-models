@@ -268,7 +268,7 @@ const MODELS = [
         '人工复测：布局简洁、样式规范，但上传页面布局稍差'
       ]
     },
-    scores: { instruct: 6, speed: 3.5, function: 5, value: 2 },
+    scores: { instruct: 6, speed: 6, function: 5, value: 3.5 },
     pros: [
       '中文输出稳定，语言类指令执行到位',
       '会主动提问确认缺失信息，例如本机软件路径，不瞎猜'
@@ -300,7 +300,7 @@ const MODELS = [
         '中文文件名乱码'
       ]
     },
-    scores: { instruct: 3.5, speed: 7, function: 2, value: 1 },
+    scores: { instruct: 3.5, speed: 8.5, function: 2, value: 2 },
     pros: ['暂未发现明确亮点'],
     cons: [
       '未遵守中文输出要求，直接输出英文',
@@ -330,7 +330,7 @@ const MODELS = [
         '瑕疵：index 当前路径含中文时未做 URL 解码，显示为 %xx 编码'
       ]
     },
-    scores: { instruct: 6, speed: 4.5, function: 9, value: 6.5 },
+    scores: { instruct: 6, speed: 7.5, function: 9, value: 9 },
     pros: [
       '缺少信息时会正确提问确认，交互行为符合预期',
       '中文输出与任务执行没有跑偏'
@@ -363,7 +363,7 @@ const MODELS = [
         '人工复测：目录缺少返回上级的功能'
       ]
     },
-    scores: { instruct: 6, speed: 5, function: 6, value: 4 },
+    scores: { instruct: 6, speed: 7.5, function: 6, value: 6 },
     pros: [
       '缺少信息时会正确提问确认，交互行为符合预期',
       '中文输出与任务执行没有跑偏'
@@ -391,7 +391,7 @@ const MODELS = [
         '人工复测：所有功能正常，WEB 界面比上一个模型细节处理更好'
       ]
     },
-    scores: { instruct: 5, speed: 9, function: 9.5, value: 6 },
+    scores: { instruct: 5, speed: 9.5, function: 10, value: 8 },
     pros: ['暂未发现明确亮点'],
     cons: [
       '思考过程使用英文，未遵守中文推理要求',
@@ -419,7 +419,7 @@ const MODELS = [
         '人工复测：所有功能正常，WEB 页面布局简洁明了，目录索引中文正常'
       ]
     },
-    scores: { instruct: 5, speed: 5.5, function: 9.5, value: 5 },
+    scores: { instruct: 5, speed: 7.5, function: 10, value: 8 },
     pros: ['暂未发现明确亮点'],
     cons: [
       '思考过程使用英文，未遵守中文推理要求',
@@ -449,7 +449,7 @@ const MODELS = [
         '人工复测：WEB 界面较简陋，缺少返回上级目录功能'
       ]
     },
-    scores: { instruct: 6.5, speed: 2, function: 6, value: 3.5 },
+    scores: { instruct: 6.5, speed: 3, function: 6, value: 3 },
     pros: [
       '缺少信息时会正确提问确认',
       '思考过程中有中文成分，不是全程英文'
@@ -481,7 +481,7 @@ const MODELS = [
         '人工复测：UI 布局一般，文件列表正常，上传功能布局过于简陋'
       ]
     },
-    scores: { instruct: 5, speed: 4, function: 5, value: 1 },
+    scores: { instruct: 5, speed: 7, function: 5.5, value: 1.5 },
     pros: ['暂未发现明确亮点'],
     cons: [
       '思考过程使用英文，未遵守中文推理要求',
@@ -546,7 +546,7 @@ const MODELS = [
         '人工复测：Web 上传功能不可用'
       ]
     },
-    scores: { instruct: 6, speed: 3, function: 3, value: 2.5 },
+    scores: { instruct: 6, speed: 6, function: 3, value: 2.5 },
     pros: [
       '缺少信息时会正确提问确认，交互行为符合预期',
       '中文输出与任务执行没有跑偏'
@@ -594,9 +594,43 @@ const MODELS = [
         '人工复测：WEB 界面布局符合要求'
       ]
     },
-    scores: { instruct: 9, function: 10, speed: 8.5, value: 6 },
-    note: '本轮统一任务完整通过：规划快、TODO 跟踪正确、思考全程中文，人工复测功能与界面均符合要求。按 ¥5 / ¥20 的价格，性价比估 6 分。',
+    scores: { instruct: 9, function: 10, speed: 7.5, value: 7 },
+    note: '本轮统一任务完整通过：规划快、TODO 跟踪正确、思考全程中文，人工复测功能与界面均符合要求。按 ¥5 / ¥20 的价格，性价比估 7 分。',
     date: '2026-12-04'
+  },
+  {
+    name: 'STEP-5',
+    tagline: '11 秒规划、10 分 40 秒交付；上传下载正常、中文目录无乱码，但主标题乱码、界面简陋。',
+    tags: ['功能正常', '界面简陋', '中英混杂', '不提问'],
+    pricing: { input: 7, output: 20, unit: 'CNY' },
+    task: {
+      label: 'HTTP 文件传输服务器',
+      status: 'done',
+      points: [
+        '11 秒 — 完成需求理解与 TODO 规划',
+        '7 分 10 秒 — 开始编译',
+        '7 分 50 秒 — 开始测试',
+        '10 分 40 秒 — 测试完成并交付',
+        '人工复测：上传下载功能正常',
+        '人工复测：WEB 中文目录无乱码',
+        '人工复测：主标题乱码',
+        '人工复测：WEB 界面简陋，列表缺日期'
+      ]
+    },
+    scores: { instruct: 6, speed: 9, function: 8, value: 5.5 },
+    pros: [
+      'TODO 跟踪及时，流程节点清晰',
+      '10 分 40 秒交付，速度在已测模型中靠前',
+      '中文目录无乱码，上传下载正常'
+    ],
+    cons: [
+      '思考中英混杂，未完全遵守中文推理',
+      '缺少信息时不会主动确认',
+      '主标题乱码、WEB 界面简陋、列表缺日期'
+    ],
+    scenes: ['中文基础任务，对界面美观要求不高时可用'],
+    note: '按记录估分：TODO 及时但思考中英混杂、不主动提问，指令遵循 6；上传下载正常但主标题乱码、界面简陋，功能完成 8；10 分 40 秒交付，速度 9；¥7 / ¥20，性价比 5.5。',
+    date: '2026-12-10'
   }
 
   // 示例结构，后续录入可参考：
@@ -617,7 +651,7 @@ const MODELS = [
 ];
 
 /* 文档的最后更新时间，录入内容时同步修改 */
-const UPDATED = '2026-12-04';
+const UPDATED = '2026-12-10';
 
 /* =========================================================
    渲染逻辑
